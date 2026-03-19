@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veille Transition Écologique — Auvergne-Rhône-Alpes</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --sage: #4a7c59;
+    --fern: #6ba37a;
+    --mist: #b8d4c0;
+    --cream: #f5f0e8;
+    --paper: #faf8f4;
+    --ink: #1c1c1c;
+    --gold: #c8a84b;
+    --alert: #c0392b;
+    --sky: #2980b9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: var(--forest);
+    color: var(--cream);
+    position: relative;
+  }
+  .header-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 80% 50%, rgba(107,163,122,0.12) 0%, transparent 60%);
+  }
+  .header-content {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: 24px 36px;
+    gap: 20px;
+  }
+  .eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--fern); font-weight: 500; margin-bottom: 6px; }
+  h1 { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 700; line-height: 1.2; }
+  h1 em { color: var(--gold); font-style: normal; }
+  .subtitle { font-size: 11px; color: var(--mist); margin-top: 5px; opacity: 0.75; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+  .live-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(107,163,122,0.15);
+    border: 1px solid rgba(107,163,122,0.4);
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; color: var(--mist);
+  }
+  .pulse { width: 7px; height: 7px; background: var(--fern); border-radius: 50%; animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.75)} }
+  .api-config-btn {
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+    color: var(--mist); padding: 5px 12px; border-radius: 6px;
+    font-size: 11px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+  }
+  .api-config-btn:hover { background: rgba(255,255,255,0.12); color: white; }
+
+  /* API CONFIG PANEL */
+  .config-panel {
+    background: var(--moss);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 0 36px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s ease, padding 0.4s ease;
+    position: relative;
+    z-index: 10;
+  }
+  .config-panel.open { max-height: 300px; padding: 20px 36px; overflow: visible; }
+  .config-inner { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+  .config-field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 220px; }
+  .config-field label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--mist); }
+  .config-field input {
+    background: rgba(0,0,0,0.25); border: 1px solid rgba(184,212,192,0.25);
+    color: var(--cream); padding: 8px 12px; border-radius: 6px;
+    font-size: 12px; font-family: 'DM Sans', sans-serif; outline: none;
+  }
+  .config-field input:focus { border-color: var(--fern); }
+  .config-field input::placeholder { color: rgba(184,212,192,0.3); }
+  .config-note { font-size: 10px; color: rgba(184,212,192,0.5); margin-top: 2px; }
+  .btn-save-config {
+    background: var(--gold); color: var(--forest); border: none;
+    padding: 9px 18px; border-radius: 6px; font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-save-config:hover { background: #d4b35a; }
+
+  /* CONTROLS */
+  .controls {
+    background: #f0ebe0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    padding: 14px 36px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  }
+  .controls label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--sage); white-space: nowrap; }
+  .search-box {
+    flex: 1; min-width: 200px;
+    background: white; border: 1px solid rgba(0,0,0,0.12);
+    color: var(--ink); padding: 9px 14px; border-radius: 7px;
+    font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border 0.2s;
+  }
+  .search-box:focus { border-color: var(--sage); }
+  .select-ctrl {
+    background: white; border: 1px solid rgba(0,0,0,0.12);
+    padding: 9px 12px; border-radius: 7px; font-size: 12px;
+    font-family: 'DM Sans', sans-serif; outline: none; cursor: pointer;
+    color: var(--ink);
+  }
+  .btn { padding: 9px 20px; border: none; border-radius: 7px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--moss); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--forest); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(45,90,61,0.3); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-ghost { background: white; color: var(--sage); border: 1px solid rgba(0,0,0,0.12); }
+  .btn-ghost:hover { border-color: var(--sage); }
+  .progress-row { width: 100%; display: none; align-items: center; gap: 12px; }
+  .progress-row.on { display: flex; }
+  .progress-bar-wrap { flex: 1; background: rgba(0,0,0,0.08); border-radius: 4px; height: 5px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--moss); border-radius: 4px; transition: width 0.4s ease; }
+  .progress-label { font-size: 11px; color: var(--sage); white-space: nowrap; }
+
+  /* THEME NAV */
+  .theme-nav {
+    background: white;
+    border-bottom: 2px solid var(--cream);
+    padding: 12px 36px;
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+  }
+  .theme-nav-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--sage); margin-right: 6px; font-weight: 600; }
+  .pill {
+    padding: 5px 13px; border-radius: 20px; font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1.5px solid transparent; transition: all 0.18s;
+    background: var(--cream); color: #555; border-color: transparent;
+    position: relative;
+  }
+  .pill:hover { border-color: var(--sage); color: var(--moss); }
+  .pill.active { background: var(--forest); color: white; border-color: var(--forest); }
+  .pill .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.25); color: inherit;
+    border-radius: 10px; padding: 0 5px; font-size: 10px; font-weight: 700;
+    margin-left: 5px; min-width: 18px; height: 16px;
+  }
+  .pill:not(.active) .badge { background: rgba(45,90,61,0.12); color: var(--moss); }
+
+  /* LAYOUT */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 220px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: white; border-right: 1px solid rgba(0,0,0,0.07);
+    padding: 20px 0; position: sticky; top: 0;
+    height: calc(100vh - 220px); overflow-y: auto;
+  }
+  .sb-section { padding: 0 18px 18px; border-bottom: 1px solid #f0f0f0; margin-bottom: 14px; }
+  .sb-title { font-size: 9px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--sage); font-weight: 700; margin-bottom: 12px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-card {
+    background: var(--paper); border-radius: 8px; padding: 10px;
+    text-align: center; border: 1px solid rgba(0,0,0,0.05);
+  }
+  .stat-num { font-size: 24px; font-weight: 800; font-family: 'Playfair Display', serif; color: var(--moss); line-height: 1; }
+  .stat-num.gold { color: var(--gold); }
+  .stat-num.red { color: var(--alert); }
+  .stat-lbl { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-top: 3px; }
+  .source-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 11px; color: #555; border-bottom: 1px dashed #f0f0f0; }
+  .source-item:last-child { border-bottom: none; }
+  .src-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .src-count { margin-left: auto; font-weight: 600; color: var(--moss); font-size: 11px; }
+  .rss-status { padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: 500; text-align: center; margin-top: 8px; }
+  .rss-status.ok { background: rgba(45,90,61,0.1); color: var(--moss); }
+  .rss-status.warn { background: rgba(200,168,75,0.15); color: #8a6d00; }
+
+  /* CONTENT */
+  .content { padding: 24px 28px; }
+  .content-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px; gap: 16px;
+  }
+  .content-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--forest); font-weight: 700; }
+  .content-desc { font-size: 12px; color: #999; margin-top: 3px; }
+  .sort-row { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .sort-lbl { font-size: 10px; color: #bbb; }
+  .sort-btn {
+    padding: 4px 10px; background: none; border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 4px; font-size: 11px; cursor: pointer; color: #777; transition: all 0.15s;
+  }
+  .sort-btn.on { background: var(--forest); color: white; border-color: var(--forest); }
+
+  /* CARDS GRID */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .card {
+    background: white; border-radius: 10px; border: 1px solid rgba(0,0,0,0.07);
+    display: flex; flex-direction: column; transition: all 0.22s;
+    animation: fadeUp 0.35s ease both;
+    border-top: 3px solid var(--sage);
+  }
+  .card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.09); transform: translateY(-3px); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .card-top { padding: 13px 15px 9px; border-bottom: 1px solid #f5f5f5; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-source-row { display: flex; flex-direction: column; gap: 2px; }
+  .card-source { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+  .card-source-type { font-size: 9px; color: #bbb; letter-spacing: 0.5px; }
+  .card-date { font-size: 10px; color: #ccc; white-space: nowrap; flex-shrink: 0; }
+  .card-body { padding: 13px 15px; flex: 1; }
+  .card-title { font-size: 13.5px; font-weight: 600; line-height: 1.45; color: var(--ink); margin-bottom: 9px; }
+  .card-summary { font-size: 11.5px; color: #777; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .card-tags { padding: 9px 15px; display: flex; flex-wrap: wrap; gap: 5px; border-top: 1px solid #f5f5f5; }
+  .tag { padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 500; background: rgba(74,124,89,0.1); color: var(--sage); }
+  .tag.alert { background: rgba(192,57,43,0.1); color: var(--alert); }
+  .tag.source-tag { background: rgba(41,128,185,0.1); color: var(--sky); }
+  .card-foot { padding: 9px 15px; border-top: 1px solid #f5f5f5; display: flex; justify-content: space-between; align-items: center; }
+  .rel-wrap { display: flex; align-items: center; gap: 5px; }
+  .rel-lbl { font-size: 9px; color: #ccc; }
+  .dots { display: flex; gap: 3px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #eee; }
+  .dot.on { background: var(--gold); }
+  .card-actions { display: flex; gap: 6px; align-items: center; }
+  .link-btn { font-size: 11px; color: var(--sage); text-decoration: none; font-weight: 500; }
+  .link-btn:hover { color: var(--moss); }
+  .save-btn {
+    padding: 3px 9px; background: var(--forest); color: white; border: none;
+    border-radius: 4px; font-size: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.18s;
+  }
+  .save-btn:hover { background: var(--moss); }
+  .save-btn.saved { background: var(--gold); color: var(--forest); }
+  .ai-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 7px; border-radius: 3px; font-size: 9px; font-weight: 600;
+    background: rgba(200,168,75,0.15); color: #8a6d00; margin-left: auto;
+  }
+
+  /* STATE MESSAGES */
+  .state { text-align: center; padding: 70px 30px; color: #ccc; grid-column: 1/-1; }
+  .state-icon { font-size: 44px; margin-bottom: 14px; }
+  .state-title { font-size: 15px; color: #aaa; margin-bottom: 8px; font-weight: 500; }
+  .state-desc { font-size: 12px; line-height: 1.6; }
+  .spinner { width: 34px; height: 34px; border: 3px solid rgba(45,90,61,0.15); border-top-color: var(--moss); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 14px; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* LOG PANEL */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: 99; }
+  .overlay.on { display: block; }
+  .log-panel {
+    position: fixed; right: 0; top: 0; bottom: 0; width: 370px;
+    background: white; box-shadow: -4px 0 24px rgba(0,0,0,0.12);
+    transform: translateX(100%); transition: transform 0.3s ease;
+    z-index: 100; display: flex; flex-direction: column;
+  }
+  .log-panel.open { transform: translateX(0); }
+  .log-head { background: var(--forest); color: white; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .log-head h3 { font-family: 'Playfair Display', serif; font-size: 17px; }
+  .x-btn { background: none; border: none; color: rgba(255,255,255,0.5); font-size: 18px; cursor: pointer; }
+  .x-btn:hover { color: white; }
+  .log-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .log-empty { text-align: center; padding: 50px 20px; color: #ccc; font-size: 12px; }
+  .log-item {
+    background: var(--paper); border-radius: 7px; padding: 11px;
+    margin-bottom: 9px; border-left: 3px solid var(--moss); position: relative;
+  }
+  .log-theme { font-size: 9px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--sage); font-weight: 700; margin-bottom: 3px; }
+  .log-title { font-size: 12px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+  .log-meta { font-size: 10px; color: #bbb; }
+  .rm-btn { position: absolute; top: 7px; right: 7px; background: none; border: none; color: #ddd; cursor: pointer; font-size: 13px; }
+  .rm-btn:hover { color: var(--alert); }
+  .log-foot { padding: 14px; border-top: 1px solid #f0f0f0; display: flex; gap: 8px; }
+  .exp-btn { flex: 1; background: var(--paper); border: 1px solid rgba(0,0,0,0.1); padding: 8px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.18s; }
+  .exp-btn:hover { background: var(--forest); color: white; }
+
+  /* FLOAT */
+  .float-btn {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--forest); color: white; border: none;
+    padding: 11px 18px; border-radius: 26px;
+    font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2); transition: all 0.2s; z-index: 98;
+  }
+  .float-btn:hover { background: var(--moss); transform: translateY(-2px); }
+  .cnt { background: var(--gold); color: var(--forest); border-radius: 10px; padding: 1px 7px; font-size: 10px; font-weight: 700; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 75px; right: 24px; background: var(--forest); color: white; padding: 9px 16px; border-radius: 7px; font-size: 12px; opacity: 0; transform: translateY(8px); transition: all 0.28s; z-index: 200; pointer-events: none; }
+  .toast.on { opacity: 1; transform: translateY(0); }
+
+  /* RSS INFO BOX */
+  .info-box {
+    background: rgba(41,128,185,0.07); border: 1px solid rgba(41,128,185,0.2);
+    border-radius: 8px; padding: 12px 16px; margin-bottom: 20px;
+    font-size: 12px; color: #555; line-height: 1.6;
+    grid-column: 1/-1;
+  }
+  .info-box strong { color: var(--sky); }
+
+  @media(max-width:768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .header-content { grid-template-columns: 1fr; }
+    h1 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-bg"></div>
+  <div class="header-content">
+    <div>
+      <div class="eyebrow">🌿 DREAL · DREETS · DRAAF — Cellules Techniques</div>
+      <h1>Veille Transition Écologique <em>Auvergne-Rhône-Alpes</em></h1>
+      <p class="subtitle">Surveillance RSS · Analyse Claude AI · 11 thématiques · Feuille de route 2024–2026</p>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><span class="pulse"></span> Flux RSS actifs</div>
+      <button class="api-config-btn" onclick="toggleConfig()">⚙️ Configuration API</button>
+    </div>
+  </div>
+
+  <div class="config-panel" id="config-panel">
+    <div class="config-inner">
+      <div class="config-field">
+        <label>Clé API Anthropic (Claude)</label>
+        <input type="password" id="anthropic-key" placeholder="sk-ant-api03-…" autocomplete="off">
+        <div class="config-note">Obligatoire pour l'analyse IA des articles · <a href="https://console.anthropic.com" target="_blank" style="color:var(--mist)">console.anthropic.com</a></div>
+      </div>
+      <div class="config-field">
+        <label>Proxy CORS (optionnel)</label>
+        <input type="text" id="cors-proxy" placeholder="https://api.allorigins.win/get?url=" autocomplete="off">
+        <div class="config-note">Nécessaire pour lire les RSS depuis un navigateur · Laisser vide si serveur local</div>
+      </div>
+      <button class="btn-save-config" onclick="saveConfig()">✓ Enregistrer</button>
+    </div>
+  </div>
+</header>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <label>Recherche libre :</label>
+  <input class="search-box" id="kw-input" type="text" placeholder="ex. projet, financement, zone humide, collectivité…">
+  <select class="select-ctrl" id="period-select">
+    <option value="7">7 derniers jours</option>
+    <option value="30" selected>30 derniers jours</option>
+    <option value="90">3 derniers mois</option>
+    <option value="0">Toutes dates</option>
+  </select>
+  <select class="select-ctrl" id="mode-select">
+    <option value="rss">RSS uniquement</option>
+    <option value="ai" selected>RSS + Analyse Claude</option>
+  </select>
+  <button class="btn btn-primary" id="go-btn" onclick="launchVeille()">🔍 Lancer la veille</button>
+  <button class="btn btn-ghost" onclick="resetAll()">✕ Effacer</button>
+  <div class="progress-row" id="prog-row">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    <span class="progress-label" id="prog-label">Initialisation…</span>
+  </div>
+</div>
+
+<!-- THEME NAV -->
+<div class="theme-nav">
+  <span class="theme-nav-label">Thématiques :</span>
+  <button class="pill active" data-t="all" onclick="filterTheme('all',this)">Toutes <span class="badge" id="b-all">0</span></button>
+  <button class="pill" data-t="Biodiversité" onclick="filterTheme('Biodiversité',this)">🌿 Biodiversité <span class="badge" id="b-Biodiversité">0</span></button>
+  <button class="pill" data-t="Eau" onclick="filterTheme('Eau',this)">💧 Eau <span class="badge" id="b-Eau">0</span></button>
+  <button class="pill" data-t="Foncier" onclick="filterTheme('Foncier',this)">🗺️ Foncier <span class="badge" id="b-Foncier">0</span></button>
+  <button class="pill" data-t="Bâtiment" onclick="filterTheme('Bâtiment',this)">🏗️ Bâtiment <span class="badge" id="b-Bâtiment">0</span></button>
+  <button class="pill" data-t="Transports" onclick="filterTheme('Transports',this)">🚊 Transports <span class="badge" id="b-Transports">0</span></button>
+  <button class="pill" data-t="Économie" onclick="filterTheme('Économie',this)">♻️ Économie <span class="badge" id="b-Économie">0</span></button>
+  <button class="pill" data-t="Énergie" onclick="filterTheme('Énergie',this)">⚡ Énergie <span class="badge" id="b-Énergie">0</span></button>
+  <button class="pill" data-t="Agriculture" onclick="filterTheme('Agriculture',this)">🌾 Agriculture <span class="badge" id="b-Agriculture">0</span></button>
+  <button class="pill" data-t="Santé" onclick="filterTheme('Santé',this)">🏥 Santé <span class="badge" id="b-Santé">0</span></button>
+  <button class="pill" data-t="Montagne" onclick="filterTheme('Montagne',this)">⛰️ Montagne <span class="badge" id="b-Montagne">0</span></button>
+  <button class="pill" data-t="Transversal" onclick="filterTheme('Transversal',this)">🔗 Transversal <span class="badge" id="b-Transversal">0</span></button>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-section">
+      <div class="sb-title">Résultats</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-lbl">Articles</div></div>
+        <div class="stat-card"><div class="stat-num gold" id="s-relevant">—</div><div class="stat-lbl">Très pertinents</div></div>
+        <div class="stat-card"><div class="stat-num red" id="s-alerts">—</div><div class="stat-lbl">Alertes</div></div>
+        <div class="stat-card"><div class="stat-num" id="s-saved">0</div><div class="stat-lbl">Sauvegardés</div></div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Sources RSS configurées</div>
+      <div id="source-list">
+        <div class="source-item"><span class="src-dot" style="background:#c0392b"></span>Actu-Environnement</div>
+        <div class="source-item"><span class="src-dot" style="background:#27ae60"></span>Reporterre</div>
+        <div class="source-item"><span class="src-dot" style="background:#2980b9"></span>Le Monde Planète</div>
+        <div class="source-item"><span class="src-dot" style="background:#e67e22"></span>Les Échos Planète</div>
+        <div class="source-item"><span class="src-dot" style="background:#8e44ad"></span>Région AuRA (fil officiel)</div>
+        <div class="source-item"><span class="src-dot" style="background:#7f8c00"></span>Préfecture AURA</div>
+        <div class="source-item"><span class="src-dot" style="background:#2c3e50"></span>Dauphiné Libéré</div>
+        <div class="source-item"><span class="src-dot" style="background:#1abc9c"></span>Google News AURA</div>
+        <div class="source-item"><span class="src-dot" style="background:#f39c12"></span>ADEME Actualités</div>
+        <div class="source-item"><span class="src-dot" style="background:#c8a84b"></span>OFB – Office Français Biodiversité</div>
+      </div>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-title">Statut technique</div>
+      <div id="rss-status-box">
+        <div class="rss-status warn">⚙️ Non configuré — entrez votre clé API</div>
+      </div>
+      <div style="margin-top:10px;font-size:10px;color:#bbb;line-height:1.5;">
+        Les flux RSS sont récupérés via un proxy CORS public ou un serveur local, puis analysés par Claude pour déterminer la pertinence thématique.
+      </div>
+    </div>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+    <div class="content-top">
+      <div>
+        <div class="content-title" id="c-title">Tableau de bord</div>
+        <div class="content-desc" id="c-desc">Configurez votre clé API puis lancez une veille</div>
+      </div>
+      <div class="sort-row" id="sort-row" style="display:none">
+        <span class="sort-lbl">Trier :</span>
+        <button class="sort-btn on" onclick="setSort('relevance',this)">Pertinence</button>
+        <button class="sort-btn" onclick="setSort('date',this)">Date</button>
+        <button class="sort-btn" onclick="setSort('alert',this)">Alertes</button>
+      </div>
+    </div>
+    <div class="grid" id="grid">
+      <div class="state">
+        <div class="state-icon">🌱</div>
+        <div class="state-title">Prêt pour la veille</div>
+        <div class="state-desc">
+          1. Saisissez votre clé API Anthropic via ⚙️<br>
+          2. Configurez le proxy CORS si nécessaire<br>
+          3. Cliquez sur "Lancer la veille"
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- LOG -->
+<div class="overlay" id="overlay" onclick="closeLog()"></div>
+<div class="log-panel" id="log-panel">
+  <div class="log-head">
+    <h3>📋 Journal de veille</h3>
+    <button class="x-btn" onclick="closeLog()">✕</button>
+  </div>
+  <div class="log-body" id="log-body">
+    <div class="log-empty">Sauvegardez des articles depuis les fiches pour les retrouver ici.</div>
+  </div>
+  <div class="log-foot">
+    <button class="exp-btn" onclick="exportCSV()">📄 CSV</button>
+    <button class="exp-btn" onclick="exportMD()">📝 Markdown</button>
+    <button class="exp-btn" onclick="exportJSON()">🔧 JSON</button>
+  </div>
+</div>
+
+<button class="float-btn" onclick="openLog()">📋 Journal <span class="cnt" id="cnt">0</span></button>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── RSS FEEDS CATALOG ───────────────────────────────────────────────────────
+// Structure: { id, name, url, type, themes[], color }
+// 'themes' = thématiques AURA concernées par ce flux
+// Pour chaque thème, on utilise aussi Google News RSS avec des requêtes ciblées
+
+const RSS_FEEDS = [
+  // Médias spécialisés environnement
+  { id:'actu-env', name:'Actu-Environnement', url:'https://www.actu-environnement.com/ae/rss/actu.xml', type:'Spécialisé', color:'#c0392b',
+    themes:['Biodiversité','Eau','Foncier','Énergie','Agriculture','Transversal'] },
+  { id:'reporterre', name:'Reporterre', url:'https://reporterre.net/spip.php?page=backend', type:'Spécialisé', color:'#27ae60',
+    themes:['Biodiversité','Eau','Agriculture','Transversal','Énergie'] },
+  { id:'novethic', name:'Novethic', url:'https://www.novethic.fr/rss', type:'Spécialisé', color:'#16a085',
+    themes:['Énergie','Économie','Transversal','Bâtiment'] },
+  { id:'basta', name:'Basta!', url:'https://basta.media/spip.php?page=backend', type:'Spécialisé', color:'#d35400',
+    themes:['Agriculture','Transversal','Économie'] },
+
+  // Presse nationale
+  { id:'lemonde-planete', name:'Le Monde – Planète', url:'https://www.lemonde.fr/planete/rss_full.xml', type:'Nationale', color:'#2c3e50',
+    themes:['Biodiversité','Eau','Énergie','Agriculture','Transversal'] },
+  { id:'lesechos', name:'Les Échos – Planète', url:'https://www.lesechos.fr/rss/rss_planete.xml', type:'Nationale', color:'#2980b9',
+    themes:['Énergie','Économie','Bâtiment','Transports'] },
+  { id:'liberation', name:'Libération – Terre', url:'https://www.liberation.fr/arc/outboundfeeds/rss/?outputType=xml&tags=ecologie', type:'Nationale', color:'#e74c3c',
+    themes:['Biodiversité','Agriculture','Transversal'] },
+
+  // Institutionnels
+  { id:'ademe', name:'ADEME Actualités', url:'https://presse.ademe.fr/feed/', type:'Institutionnel', color:'#f39c12',
+    themes:['Énergie','Bâtiment','Transports','Économie','Transversal'] },
+  { id:'ofb', name:'OFB – Biodiversité', url:'https://www.ofb.gouv.fr/rss.xml', type:'Institutionnel', color:'#27ae60',
+    themes:['Biodiversité','Eau','Agriculture'] },
+  { id:'cerema', name:'CEREMA', url:'https://www.cerema.fr/fr/rss/actualites', type:'Institutionnel', color:'#8e44ad',
+    themes:['Transports','Bâtiment','Foncier','Eau'] },
+  { id:'aura-region', name:'Région AuRA', url:'https://www.auvergnerhonealpes.fr/rss.xml', type:'Institutionnel', color:'#c0392b',
+    themes:['Biodiversité','Eau','Foncier','Bâtiment','Transports','Économie','Énergie','Agriculture','Santé','Montagne','Transversal'] },
+
+  // Google News RSS (CORS-friendly, pas de clé requise)
+  // Requêtes géo-ciblées AURA par thématique
+  { id:'gnews-biodiv', name:'Google News – Biodiversité AURA', type:'Agrégateur', color:'#1abc9c',
+    url:'https://news.google.com/rss/search?q=biodiversité+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Biodiversité'] },
+  { id:'gnews-eau', name:'Google News – Eau AURA', type:'Agrégateur', color:'#2980b9',
+    url:'https://news.google.com/rss/search?q=eau+ressource+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Eau'] },
+  { id:'gnews-energie', name:'Google News – Énergie AURA', type:'Agrégateur', color:'#f39c12',
+    url:'https://news.google.com/rss/search?q=énergie+renouvelable+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Énergie'] },
+  { id:'gnews-batiment', name:'Google News – Rénovation AURA', type:'Agrégateur', color:'#e67e22',
+    url:'https://news.google.com/rss/search?q=rénovation+énergétique+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Bâtiment'] },
+  { id:'gnews-transport', name:'Google News – Mobilité AURA', type:'Agrégateur', color:'#2c3e50',
+    url:'https://news.google.com/rss/search?q=mobilité+transport+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Transports'] },
+  { id:'gnews-agri', name:'Google News – Agriculture AURA', type:'Agrégateur', color:'#7f8c00',
+    url:'https://news.google.com/rss/search?q=agriculture+forêt+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Agriculture'] },
+  { id:'gnews-montagne', name:'Google News – Montagne AURA', type:'Agrégateur', color:'#5d6d7e',
+    url:'https://news.google.com/rss/search?q=montagne+eau+ski+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Montagne'] },
+  { id:'gnews-transition', name:'Google News – Transition AURA', type:'Agrégateur', color:'#1abc9c',
+    url:'https://news.google.com/rss/search?q=transition+écologique+%22Auvergne-Rhône-Alpes%22&hl=fr&gl=FR&ceid=FR:fr',
+    themes:['Transversal','Économie','Santé','Foncier'] },
+];
+
+const THEMES_META = {
+  'Biodiversité': { icon:'🌿', color:'#27ae60', kw:['biodiversité','espèces','espaces protégés','réserve naturelle','faune','flore','OFB'] },
+  'Eau':          { icon:'💧', color:'#2980b9', kw:['eau','ressource en eau','PTGE','sécheresse','assainissement','nappe phréatique','inondation'] },
+  'Foncier':      { icon:'🗺️', color:'#8e44ad', kw:['foncier','friches','ZAN','artificialisation','renaturation','urbanisme','sol'] },
+  'Bâtiment':     { icon:'🏗️', color:'#e67e22', kw:['rénovation énergétique','France Rénov','bâtiment','logement','DPE','isolation','pompe à chaleur'] },
+  'Transports':   { icon:'🚊', color:'#2c3e50', kw:['mobilité','transport','covoiturage','vélo','ferroviaire','PLUi','intermodalité'] },
+  'Économie':     { icon:'♻️', color:'#c0392b', kw:['décarbonation','industrie','économie circulaire','GES','emploi vert','tourisme durable'] },
+  'Énergie':      { icon:'⚡', color:'#f39c12', kw:['énergie renouvelable','ENR','solaire','éolien','géothermie','déchets','économie énergie'] },
+  'Agriculture':  { icon:'🌾', color:'#7f8c00', kw:['agriculture','agroécologie','forêt','sylviculture','alimentation','bio','PAC'] },
+  'Santé':        { icon:'🏥', color:'#e74c3c', kw:['santé','vulnérabilité','espèces invasives','canicule','qualité air','pesticides'] },
+  'Montagne':     { icon:'⛰️', color:'#5d6d7e', kw:['montagne','altitude','ski','glacier','enneigement','GEMAPI','estive'] },
+  'Transversal':  { icon:'🔗', color:'#1abc9c', kw:['transition écologique','formation','compétences','DREAL','DRAAF','DREETS','feuille de route'] },
+};
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let config = { anthropicKey: '', corsProxy: 'https://api.allorigins.win/get?url=' };
+let allArticles = [], saved = [], activeFilter = 'all', activeSort = 'relevance';
+
+// ─── CONFIG ───────────────────────────────────────────────────────────────────
+function toggleConfig() {
+  document.getElementById('config-panel').classList.toggle('open');
+}
+function saveConfig() {
+  config.anthropicKey = document.getElementById('anthropic-key').value.trim();
+  config.corsProxy = document.getElementById('cors-proxy').value.trim() || 'https://api.allorigins.win/get?url=';
+  const box = document.getElementById('rss-status-box');
+  if (config.anthropicKey) {
+    box.innerHTML = '<div class="rss-status ok">✓ Clé API configurée — prêt pour la veille</div>';
+    toast('Configuration sauvegardée');
+  } else {
+    box.innerHTML = '<div class="rss-status warn">⚠️ Clé API manquante</div>';
+  }
+  document.getElementById('config-panel').classList.remove('open');
+}
+
+// ─── FETCH RSS ────────────────────────────────────────────────────────────────
+async function fetchRSS(feed) {
+  const proxyUrl = config.corsProxy + encodeURIComponent(feed.url);
+  const resp = await fetch(proxyUrl);
+  const data = await resp.json();
+  // allorigins returns { contents: "..." }
+  const xmlText = data.contents || data;
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(xmlText, 'application/xml');
+  const items = Array.from(doc.querySelectorAll('item'));
+  const periodDays = parseInt(document.getElementById('period-select').value) || 9999;
+  const cutoff = periodDays ? new Date(Date.now() - periodDays * 86400000) : new Date(0);
+
+  return items.map(item => {
+    const pubDate = new Date(item.querySelector('pubDate')?.textContent || '');
+    return {
+      feed_id: feed.id,
+      source: feed.name,
+      source_type: feed.type,
+      source_color: feed.color,
+      feed_themes: feed.themes,
+      title: item.querySelector('title')?.textContent?.trim() || '',
+      link: item.querySelector('link')?.textContent?.trim() || '',
+      description: (item.querySelector('description')?.textContent || '').replace(/<[^>]+>/g,'').slice(0,500),
+      pubDate: pubDate,
+      dateStr: isNaN(pubDate) ? '—' : pubDate.toLocaleDateString('fr-FR'),
+      theme: feed.themes[0], // default, will be refined by AI
+      pertinence: 0,
+      alerte: false,
+      tags: [],
+      ai_analysed: false,
+      id: Math.random().toString(36).slice(2),
+    };
+  }).filter(a => a.title && a.pubDate >= cutoff);
+}
+
+// ─── CLAUDE ANALYSIS ──────────────────────────────────────────────────────────
+async function analyseWithClaude(articles) {
+  if (!config.anthropicKey || articles.length === 0) return articles;
+
+  // Process in batches of 15 to stay within token limits
+  const BATCH = 15;
+  const results = [];
+  for (let i = 0; i < articles.length; i += BATCH) {
+    const batch = articles.slice(i, i + BATCH);
+    const prompt = `Tu es expert en transition écologique pour la région Auvergne-Rhône-Alpes (AURA).
+Analyse ces ${batch.length} articles de presse et pour chacun :
+1. Classe-le dans la thématique la plus pertinente parmi : ${Object.keys(THEMES_META).join(', ')}
+2. Note sa pertinence de 1 à 5 vis-à-vis de la feuille de route régionale AURA (5 = très pertinent)
+3. Indique true si l'article signale un risque, blocage, retard, conflit ou alerte (sinon false)
+4. Donne 2-3 mots-clés courts (tags)
+
+Articles (JSON):
+${JSON.stringify(batch.map(a => ({id: a.id, title: a.title, desc: a.description.slice(0,200), source: a.source})))}
+
+Réponds UNIQUEMENT avec un tableau JSON valide (sans markdown) de la forme :
+[{"id":"...","theme":"...","pertinence":3,"alerte":false,"tags":["mot1","mot2"]}]`;
+
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': config.anthropicKey, 'anthropic-version': '2023-06-01' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 2000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await resp.json();
+      const text = (data.content || []).map(b => b.text || '').join('');
+      const clean = text.replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(clean.match(/\[[\s\S]*\]/)?.[0] || '[]');
+      for (const a of batch) {
+        const match = parsed.find(p => p.id === a.id);
+        if (match) {
+          a.theme = match.theme || a.theme;
+          a.pertinence = match.pertinence || 2;
+          a.alerte = !!match.alerte;
+          a.tags = match.tags || [];
+          a.ai_analysed = true;
+        }
+      }
+    } catch(e) {
+      console.warn('Claude batch error:', e);
+    }
+    results.push(...batch);
+  }
+  return results;
+}
+
+// ─── KEYWORD FILTER ───────────────────────────────────────────────────────────
+function matchesKeywords(article) {
+  const kw = document.getElementById('kw-input').value.trim().toLowerCase();
+  if (!kw) return true;
+  const terms = kw.split(/\s+/);
+  const haystack = (article.title + ' ' + article.description + ' ' + article.source).toLowerCase();
+  return terms.every(t => haystack.includes(t));
+}
+
+// ─── MAIN LAUNCH ──────────────────────────────────────────────────────────────
+async function launchVeille() {
+  if (!config.anthropicKey) {
+    toast('⚠️ Clé API manquante — ouvrez ⚙️ Configuration');
+    document.getElementById('config-panel').classList.add('open');
+    return;
+  }
+  const btn = document.getElementById('go-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Veille en cours…';
+  document.getElementById('prog-row').classList.add('on');
+  allArticles = [];
+
+  document.getElementById('grid').innerHTML = `<div class="state"><div class="spinner"></div><div class="state-title">Récupération des flux RSS…</div><div class="state-desc">Connexion aux ${RSS_FEEDS.length} sources configurées</div></div>`;
+
+  const mode = document.getElementById('mode-select').value;
+  const total = RSS_FEEDS.length;
+  let done = 0;
+  const raw = [];
+
+  for (const feed of RSS_FEEDS) {
+    setProgress(Math.round((done/total)*50), `RSS : ${feed.name}…`);
+    try {
+      const items = await fetchRSS(feed);
+      raw.push(...items);
+    } catch(e) {
+      console.warn(`RSS ${feed.id} failed:`, e.message);
+    }
+    done++;
+  }
+
+  // Deduplicate by title similarity
+  const seen = new Set();
+  const deduped = raw.filter(a => {
+    const key = a.title.toLowerCase().slice(0,60);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).filter(matchesKeywords);
+
+  setProgress(55, `${deduped.length} articles récupérés — analyse en cours…`);
+
+  let analysed;
+  if (mode === 'ai' && deduped.length > 0) {
+    analysed = await analyseWithClaude(deduped);
+  } else {
+    // Assign theme from feed, pertinence = 2 by default
+    analysed = deduped.map(a => ({ ...a, pertinence: a.pertinence || 2 }));
+  }
+
+  setProgress(95, 'Affichage des résultats…');
+  allArticles = analysed;
+  updateBadges();
+  updateStats();
+  renderCards();
+  document.getElementById('sort-row').style.display = 'flex';
+  document.getElementById('c-title').textContent = 'Toutes les thématiques';
+  document.getElementById('c-desc').textContent = `${allArticles.length} articles trouvés · ${allArticles.filter(a=>a.ai_analysed).length} analysés par Claude`;
+
+  setProgress(100, 'Terminé');
+  setTimeout(() => document.getElementById('prog-row').classList.remove('on'), 1500);
+  btn.disabled = false;
+  btn.textContent = '🔄 Actualiser';
+}
+
+function setProgress(pct, label) {
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = label;
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+function renderCards() {
+  const grid = document.getElementById('grid');
+  let arts = activeFilter === 'all' ? [...allArticles] : allArticles.filter(a => a.theme === activeFilter);
+  arts = arts.filter(matchesKeywords);
+
+  if (activeSort === 'relevance') arts.sort((a,b) => b.pertinence - a.pertinence);
+  else if (activeSort === 'date') arts.sort((a,b) => b.pubDate - a.pubDate);
+  else if (activeSort === 'alert') arts.sort((a,b) => (b.alerte?1:0) - (a.alerte?1:0));
+
+  if (!arts.length) {
+    grid.innerHTML = `<div class="state"><div class="state-icon">🔍</div><div class="state-title">Aucun résultat</div><div class="state-desc">Essayez une autre thématique ou relancez la veille.</div></div>`;
+    return;
+  }
+
+  const themeMeta = THEMES_META;
+  grid.innerHTML = arts.map((a, i) => {
+    const meta = themeMeta[a.theme] || { icon:'', color:'#4a7c59' };
+    const isSaved = saved.some(s => s.id === a.id);
+    const dots = Array.from({length:5},(_,j) => `<span class="dot ${j<a.pertinence?'on':''}"></span>`).join('');
+    return `
+    <div class="card" style="animation-delay:${i*0.04}s;border-top-color:${meta.color}">
+      <div class="card-top">
+        <div class="card-source-row">
+          <div class="card-source" style="color:${a.source_color}">${a.source}</div>
+          <div class="card-source-type">${a.source_type}</div>
+        </div>
+        <div class="card-date">${a.dateStr}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${a.alerte?'🔴 ':''}${a.title}</div>
+        <div class="card-summary">${a.description || '—'}</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag" style="background:${meta.color}22;color:${meta.color}">${meta.icon} ${a.theme}</span>
+        ${a.tags.map(t=>`<span class="tag">${t}</span>`).join('')}
+        ${a.alerte?'<span class="tag alert">⚠️ Alerte</span>':''}
+        ${a.ai_analysed?'<span class="ai-tag">✦ Claude</span>':''}
+      </div>
+      <div class="card-foot">
+        <div class="rel-wrap"><span class="rel-lbl">Pertinence</span><div class="dots">${dots}</div></div>
+        <div class="card-actions">
+          <a class="link-btn" href="${a.link}" target="_blank" rel="noopener">Lire ↗</a>
+          <button class="save-btn ${isSaved?'saved':''}" onclick="toggleSave('${a.id}')">${isSaved?'✓ Sauvegardé':'+ Sauvegarder'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateBadges() {
+  const counts = {};
+  allArticles.forEach(a => { counts[a.theme] = (counts[a.theme]||0)+1; });
+  document.getElementById('b-all').textContent = allArticles.length;
+  for (const [t,c] of Object.entries(counts)) {
+    const el = document.getElementById('b-'+t);
+    if (el) el.textContent = c;
+  }
+}
+
+function updateStats() {
+  document.getElementById('s-total').textContent = allArticles.length;
+  document.getElementById('s-relevant').textContent = allArticles.filter(a=>a.pertinence>=4).length;
+  document.getElementById('s-alerts').textContent = allArticles.filter(a=>a.alerte).length;
+}
+
+function filterTheme(t, btn) {
+  activeFilter = t;
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  const meta = THEMES_META[t];
+  document.getElementById('c-title').textContent = t==='all' ? 'Toutes les thématiques' : `${meta?.icon||''} ${t}`;
+  const count = t==='all' ? allArticles.length : allArticles.filter(a=>a.theme===t).length;
+  document.getElementById('c-desc').textContent = `${count} article(s) affiché(s)`;
+  renderCards();
+}
+
+function setSort(s, btn) {
+  activeSort = s;
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderCards();
+}
+
+// ─── SAVE / LOG ───────────────────────────────────────────────────────────────
+function toggleSave(id) {
+  const art = allArticles.find(a=>a.id===id);
+  if (!art) return;
+  const idx = saved.findIndex(a=>a.id===id);
+  if (idx>=0) { saved.splice(idx,1); toast('Retiré du journal'); }
+  else { saved.push(art); toast('Ajouté au journal'); }
+  document.getElementById('s-saved').textContent = saved.length;
+  document.getElementById('cnt').textContent = saved.length;
+  renderCards();
+  if (document.getElementById('log-panel').classList.contains('open')) renderLog();
+}
+
+function renderLog() {
+  const body = document.getElementById('log-body');
+  if (!saved.length) { body.innerHTML='<div class="log-empty">Aucun article sauvegardé.</div>'; return; }
+  body.innerHTML = saved.map(a=>{
+    const meta = THEMES_META[a.theme]||{icon:'',color:'#4a7c59'};
+    return `<div class="log-item" style="border-left-color:${meta.color}">
+      <div class="log-theme">${meta.icon} ${a.theme}</div>
+      <div class="log-title">${a.alerte?'🔴 ':''}${a.title}</div>
+      <div class="log-meta">${a.source} · ${a.dateStr}</div>
+      <button class="rm-btn" onclick="toggleSave('${a.id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function openLog() { renderLog(); document.getElementById('log-panel').classList.add('open'); document.getElementById('overlay').classList.add('on'); }
+function closeLog() { document.getElementById('log-panel').classList.remove('open'); document.getElementById('overlay').classList.remove('on'); }
+
+// ─── EXPORTS ──────────────────────────────────────────────────────────────────
+function exportCSV() {
+  if (!saved.length) { toast('Aucun article à exporter'); return; }
+  const hdr = ['Thème','Titre','Source','Type','Date','Pertinence','Alerte','Analysé Claude','URL','Résumé'];
+  const rows = saved.map(a=>[
+    a.theme, `"${(a.title||'').replace(/"/g,'""')}"`, a.source, a.source_type, a.dateStr,
+    a.pertinence, a.alerte?'Oui':'Non', a.ai_analysed?'Oui':'Non', a.link||'',
+    `"${(a.description||'').replace(/"/g,'""')}"`
+  ]);
+  dl('veille_aura.csv', [hdr.join(';'),...rows.map(r=>r.join(';'))].join('\n'), 'text/csv');
+  toast('Export CSV téléchargé');
+}
+
+function exportMD() {
+  if (!saved.length) { toast('Aucun article à exporter'); return; }
+  const date = new Date().toLocaleDateString('fr-FR');
+  let md = `# Journal de veille — Transition Écologique AURA\n*${date}*\n\n---\n\n`;
+  const byT = {};
+  saved.forEach(a=>{ if(!byT[a.theme]) byT[a.theme]=[]; byT[a.theme].push(a); });
+  for (const [t,arts] of Object.entries(byT)) {
+    const meta = THEMES_META[t]||{icon:''};
+    md += `## ${meta.icon} ${t}\n\n`;
+    arts.forEach(a=>{
+      md += `### ${a.alerte?'⚠️ ':''}${a.title}\n`;
+      md += `**Source :** ${a.source} · **Date :** ${a.dateStr} · **Pertinence :** ${'★'.repeat(a.pertinence)}${'☆'.repeat(5-a.pertinence)}\n\n`;
+      md += `${a.description}\n\n🔗 [Lire l'article](${a.link})\n\n---\n\n`;
+    });
+  }
+  dl('veille_aura.md', md, 'text/markdown');
+  toast('Export Markdown téléchargé');
+}
+
+function exportJSON() {
+  if (!saved.length) { toast('Aucun article à exporter'); return; }
+  dl('veille_aura.json', JSON.stringify(saved, null, 2), 'application/json');
+  toast('Export JSON téléchargé');
+}
+
+function dl(name, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+content],{type}));
+  a.download = name; a.click();
+}
+
+function resetAll() {
+  allArticles = []; activeFilter = 'all';
+  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+  document.querySelector('[data-t="all"]').classList.add('active');
+  document.getElementById('grid').innerHTML = `<div class="state"><div class="state-icon">🌱</div><div class="state-title">Prêt pour la veille</div><div class="state-desc">Cliquez sur "Lancer la veille" pour récupérer les flux RSS</div></div>`;
+  ['s-total','s-relevant','s-alerts'].forEach(id=>document.getElementById(id).textContent='—');
+  document.querySelectorAll('.badge').forEach(b=>b.textContent='0');
+  document.getElementById('sort-row').style.display='none';
+  toast('Tableau réinitialisé');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'), 2500);
+}
+</script>
+</body>
+</html>
